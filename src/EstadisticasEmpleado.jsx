@@ -1,4 +1,5 @@
-import React from 'react';
+
+import React, { useState } from 'react';
 import {
   BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid
 } from 'recharts';
@@ -18,10 +19,12 @@ const PORCENTAJE_NETO = 0.7946;           // Te queda en mano el 79.46% (20.54% 
 const VALOR_HORA_BRUTO_GENERAL = VALOR_HORA_NORMAL + ADICIONAL_NO_REM_POR_HORA; // ~$6,958.05 brutos
 
 // 3. Fórmula Privada Gian (Solo visible en localhost: suma 8% Antigüedad + Nocturnidad Art. 200 y Art. 54)
-const VALOR_HORA_BRUTO_GIAN = 8885.00; // Rinde ~$7,060 netos en mano por hora trabajada
+const VALOR_HORA_BRUTO_GIAN = 9228.73; // Rinde ~$7,333 netos en mano por hora trabajada
 
 export default function EstadisticasEmpleado({ quincenaActivaObj, resumenQuincenasEmpleado = [] }) {
   if (!quincenaActivaObj) return null;
+
+  const [incluirPresentismo, setIncluirPresentismo] = useState(true);
 
   // Detectamos automáticamente si estás en tu PC (localhost) o en la web pública de Vercel
   const esLocalhost =
@@ -56,7 +59,28 @@ export default function EstadisticasEmpleado({ quincenaActivaObj, resumenQuincen
   const sueldoNetoGeneral = totalHoras * VALOR_HORA_BRUTO_GENERAL * PORCENTAJE_NETO;
   const sueldoNetoGian = totalHoras * VALOR_HORA_BRUTO_GIAN * PORCENTAJE_NETO;
 
-  // 3. Datos para Gráfico 1: Barra Apilada (2 tonos de azul)
+  // 3. Cálculo de Presentismo (14% del bruto mensual, solo en 2° quincena)
+  const esSegundaQuincena = !quincenaActivaObj.esPrimera;
+  const mesActual = quincenaActivaObj.id.slice(0, 7); // Ej: "2026-11"
+  const primeraQuincenaObj = resumenQuincenasEmpleado.find(
+    (q) => q.esPrimera && q.id.startsWith(mesActual)
+  );
+
+  const horasPrimeraQuincena = (primeraQuincenaObj?.turnos || []).reduce(
+    (acc, t) => acc + (parseFloat(t.horas) || 0),
+    0
+  );
+
+  const horasMesTotal = totalHoras + horasPrimeraQuincena;
+
+  const presentismoNetoGian = esSegundaQuincena
+    ? horasMesTotal * VALOR_HORA_BRUTO_GIAN * 0.14 * PORCENTAJE_NETO
+    : 0;
+
+  const totalBolsilloGian =
+    sueldoNetoGian + (esSegundaQuincena && incluirPresentismo ? presentismoNetoGian : 0);
+
+  // 4. Datos para Gráfico 1: Barra Apilada (2 tonos de azul)
   const datosBarraActual = [
     {
       name: quincenaActivaObj.esPrimera ? '1° Quincena' : '2° Quincena',
@@ -65,7 +89,7 @@ export default function EstadisticasEmpleado({ quincenaActivaObj, resumenQuincen
     }
   ];
 
-  // 4. Datos para Gráfico 2: Evolución Histórica por Quincena
+  // 5. Datos para Gráfico 2: Evolución Histórica por Quincena
   const datosHistorial = [...resumenQuincenasEmpleado]
     .sort((a, b) => a.id.localeCompare(b.id))
     .map((q) => ({
@@ -113,16 +137,26 @@ export default function EstadisticasEmpleado({ quincenaActivaObj, resumenQuincen
                 🌙 Tu Cálculo Real (Solo en tu PC)
               </div>
               <div style={{ fontSize: '12px', color: '#bfdbfe' }}>
-                Nocturnidad + 8% Antigüedad
+                Nocturnidad + 9% Antigüedad
               </div>
               <div style={{ fontSize: '11px', color: '#60a5fa' }}>
-                Prom. Bruto: ${VALOR_HORA_BRUTO_GIAN.toLocaleString('es-AR')}/h (~$7.060 netos/h)
+                Prom. Bruto: ${VALOR_HORA_BRUTO_GIAN.toLocaleString('es-AR')}/h (~${Math.round(VALOR_HORA_BRUTO_GIAN * PORCENTAJE_NETO).toLocaleString('es-AR')} netos/h)
               </div>
+              {esSegundaQuincena && (
+                <label style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px', fontSize: '11px', color: '#93c5fd', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={incluirPresentismo}
+                    onChange={(e) => setIncluirPresentismo(e.target.checked)}
+                  />
+                  + Presentismo 14% (+${Math.round(presentismoNetoGian).toLocaleString('es-AR')})
+                </label>
+              )}
             </div>
             <div style={{ textAlign: 'right' }}>
               <div style={{ fontSize: '11px', color: '#bfdbfe' }}>Tu Bolsillo Estimado</div>
               <div style={{ fontSize: '20px', fontWeight: 'bold', color: '#38bdf8', fontFamily: 'monospace' }}>
-                ${sueldoNetoGian.toLocaleString('es-AR', { maximumFractionDigits: 0 })}
+                ${totalBolsilloGian.toLocaleString('es-AR', { maximumFractionDigits: 0 })}
               </div>
             </div>
           </div>

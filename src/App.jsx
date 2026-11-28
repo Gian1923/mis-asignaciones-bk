@@ -1388,21 +1388,17 @@ Si SÍ es una planilla de horarios, extrae:
                 </div>
 
                 {/* SELECTOR DE QUINCENA */}
-                <div className="flex flex-wrap gap-1.5">
+                <select
+                  value={quincenaActivaObj.id}
+                  onChange={(e) => setQuincenaSeleccionadaId(e.target.value)}
+                  className="bg-slate-950 text-amber-400 border border-slate-800 hover:border-amber-500/50 focus:border-amber-500 rounded-xl px-3 py-2 text-xs font-bold outline-none cursor-pointer transition"
+                >
                   {resumenQuincenasEmpleado.map((q) => (
-                    <button
-                      key={q.id}
-                      onClick={() => setQuincenaSeleccionadaId(q.id)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
-                        quincenaActivaObj.id === q.id
-                          ? "bg-amber-500 text-slate-950 border-amber-400 shadow"
-                          : "bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-700"
-                      }`}
-                    >
+                    <option key={q.id} value={q.id} className="bg-slate-950 text-slate-200">
                       {q.esPrimera ? "1° Quincena" : "2° Quincena"} ({q.id.slice(5, 7)}/{q.id.slice(2, 4)})
-                    </button>
+                    </option>
                   ))}
-                </div>
+                </select>
               </div>
 
               {/* RESUMEN DE LA QUINCENA SELECCIONADA */}
