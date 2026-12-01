@@ -80,15 +80,28 @@ export default function ModoVacaciones() {
   return (
     <div
       style={{
-        minHeight: '100vh',
-        width: '100%',
-        backgroundImage: "url('/jake.jpeg')",
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundAttachment: 'fixed',
-        position: 'relative',
+        position: 'fixed',
+        inset: 0,
+        width: '100vw',
+        height: '100vh',
+        overflow: 'hidden',
+        zIndex: 9999,
       }}
     >
+      {/* Imagen de fondo fija a pantalla completa */}
+      <img
+        src="/jake.jpeg"
+        alt="Fondo"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          zIndex: 0,
+        }}
+      />
+
       {/* Audio oculto controlado por React */}
       <audio
         ref={audioRef}
@@ -100,12 +113,14 @@ export default function ModoVacaciones() {
         }}
       />
 
-      {/* Capa oscura para que resalte el blanco neón */}
+      {/* Capa oscura + texto neón encima de la imagen */}
       <div
         style={{
-          minHeight: '100vh',
+          position: 'relative',
+          zIndex: 1,
           width: '100%',
-          backgroundColor: 'rgba(10, 15, 28, 0.55)',
+          height: '100%',
+          backgroundColor: 'rgba(10, 15, 28, 0.50)',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
