@@ -29,6 +29,10 @@ import {
 import materias from "./materias.json";
 import { Analytics } from "@vercel/analytics/react";
 
+import ModoVacaciones from './ModoVacaciones';
+
+const MODO_VACACIONES = true; // Cambiá a false cuando vuelvas
+
 function horaAMinutos(horaString) {
   if (!horaString || !horaString.includes(":")) return null;
   const partes = horaString.split(":");
@@ -1105,6 +1109,11 @@ Si SÍ es una planilla de horarios, extrae:
       return true;
     });
   }, [planillaGrillaActiva, filtroGrillaEstado, busquedaEnGrilla]);
+
+  const esLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+  if (MODO_VACACIONES && !esLocalhost) {
+    return <ModoVacaciones />;
+}
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 font-sans pb-16">
