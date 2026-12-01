@@ -3,7 +3,7 @@ import React, { useState, useRef } from 'react';
 // Completá cada línea con el verso correspondiente de la canción
 const KARAOKE = [
   { tiempo: 1, texto: '♪ ... ♪'},
-  { tiempo: 3, texto: 'El sol salió a janguear con las nube'},
+  { tiempo: 3, texto: 'ey, ey, El sol salió a janguear con las nube'},
   { tiempo: 8, texto: 'y me regalaron un día cabrón'},
   { tiempo: 11, texto: 'Como cuando me quedaba en Boquerón o en Manati'},
   { tiempo: 17, texto: 'Lo mejor nunca se sube, a menos que en la radio salga esta canción'},
