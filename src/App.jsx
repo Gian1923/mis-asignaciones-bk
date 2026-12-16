@@ -31,7 +31,7 @@ import { Analytics } from "@vercel/analytics/react";
 
 import ModoVacaciones from './ModoVacaciones';
 
-const MODO_VACACIONES = true; // Cambiá a false cuando vuelvas
+const MODO_VACACIONES = false; // Cambiá a false cuando vuelvas
 
 function horaAMinutos(horaString) {
   if (!horaString || !horaString.includes(":")) return null;
